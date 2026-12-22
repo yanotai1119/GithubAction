@@ -29,19 +29,34 @@ jobs:
             https://repo.blackduck.com/bds-integrations-release/com/blackduck/integration/detect/12.2.0/detect-12.2.0.jar
 
       # Detect実行(オフライン)
-      - name: Run Black Duck Detect (Offline mode for log verification)
+      #- name: Run Black Duck Detect (Offline mode for log verification)
+      #  run: |
+      #    java -jar /tmp/bd-detect/detect.jar \
+      #      --blackduck.offline.mode=true \
+      #      --detect.project.name="${{ github.event.repository.name }}" \
+      #      --detect.project.version.name="${{ github.ref_name }}" \
+      #      --detect.output.path="/tmp/bd-scan/output" \
+      #      --detect.cleanup=false \
+      #      --logging.level.detect=INFO \
+      #      --detect.tools=DETECTOR,DOCKER \
+      #      --detect.docker.tar="${{ github.workspace }}/nginx_1.30.6_amd64.tar" \
+      #      --detect.target.type=SOURCE \
+      #    --detect.source.path="${{ github.workspace }}"
+      
+      # Detect実行(オンライン)
+      - name: Run Black Duck Detect (Online mode)
         run: |
           java -jar /tmp/bd-detect/detect.jar \
-            --blackduck.offline.mode=true \
+            --blackduck.url="https://xx.yy.zz" \
+            --blackduck.api.token="xyz" \
             --detect.project.name="${{ github.event.repository.name }}" \
             --detect.project.version.name="${{ github.ref_name }}" \
             --detect.output.path="/tmp/bd-scan/output" \
             --detect.cleanup=false \
             --logging.level.detect=INFO \
-            --detect.tools=DETECTOR,DOCKER \
-            --detect.docker.tar="${{ github.workspace }}/nginx_1.30.6_amd64.tar" \
-            --detect.target.type=SOURCE \
-            --detect.source.path="${{ github.workspace }}"
+            --detect.tools=DETECTOR,CONTAINER_SCAN \
+            --detect.container.scan.file.path="${{ github.workspace }}/nginx_1.30.6_amd64.tar" \
+            --detect.source.path="${{ github.workspace }}"  
 
       # BDIOファイル保存
       - name: Upload BDIO artifacts for later import
